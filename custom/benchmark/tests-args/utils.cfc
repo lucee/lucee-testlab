@@ -56,4 +56,48 @@ component {
 		return untyped8( argumentCollection = arguments );
 	}
 
+	// === rest callee shapes ===
+
+	// 7 declared + rest — the rest callee. Surplus positionals gather into rest.
+	function rest8( a1, a2, a3, a4, a5, a6, a7, ...rest ) {
+		return rest;
+	}
+
+	// 7 declared + rest + forwarding caller — surplus int keys hit LDEV-6947
+	function restForward( a1, a2, a3, a4, a5, a6, a7 ) {
+		return rest8( argumentCollection = arguments );
+	}
+
+	// 6 declared + rest + forwarding caller — the LDEV-6947 shape via AC
+	// called with surplus positionals so the source has int keys past restIndex
+	function restForwardSurplus( a1, a2, a3, a4, a5, a6 ) {
+		return rest8( argumentCollection = arguments );
+	}
+
+	// mixed named + AC on a rest callee — the second-plus-rest cluster fucker.
+	// Named arg collides with AC's named key, int key renames to a declared param
+	// that's already taken, rest boundary splits routing, loop counter diverges.
+	function restMixed( a1, a2, a3, a4, a5, a6, a7 ) {
+		return rest8( a1 = "SYNTACTIC", argumentCollection = arguments );
+	}
+
+	// === AC param callee shapes ===
+
+	// 8 declared + AC param — LDEV-4287: the magic key collides with a real param
+	function acParam8( a1, a2, a3, a4, a5, a6, a7, a8, any argumentCollection ) {
+		return a1;
+	}
+
+	// === AC param + rest callee — the cluster fucker ===
+
+	// 6 declared + AC param + rest — both special params, both routing rules
+	function acParamRest8( a1, a2, a3, a4, a5, a6, any argumentCollection, ...rest ) {
+		return a1;
+	}
+
+	// AC param + rest forwarding caller
+	function acParamRestForward( a1, a2, a3, a4, a5, a6 ) {
+		return acParamRest8( argumentCollection = arguments );
+	}
+
 }
