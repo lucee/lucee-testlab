@@ -24,7 +24,7 @@ CI: `.github/workflows/http-proxy.yml`, 6.2, 7.0, 7.1 and 8.0 snapshots, every s
 - **8.0**: Maven repos come from `.CFConfig.json` `maven.repository` / `snapshotRepository`, which replace Central, so a bypassing download fails hard.
 - **6.2, 7.0, 7.1**: no repo config, only `LUCEE_MAVEN_DEFAULT_REPOSITORIES`, which goes before Central. A bypassing download fails on `testlab-maven`, then quietly succeeds from Central (slower). The mirror and squid logs show it: proxied requests reach the mirror from a squid container, bypasses don't reach it at all.
 - `LUCEE_PROXY_*` env vars, `getMavenRepository()` and an unversioned `mavenLoad` are 8.0 only.
-- Extensions come from the extension provider (`extension.lucee.org`, https) before 8.0, from Maven on 8.0. Ajax (`6E2CB28F-98FB-4B51-B6BE6C64ADF35473` 1.0.0.8) is on both and not bundled in any jar.
+- Before 8.0, Lucee loaded extensions from a configured extension provider; from 8.0 they come from Maven. Ajax (`6E2CB28F-98FB-4B51-B6BE6C64ADF35473` 1.0.0.8) is on both and not bundled in any jar.
 - Test snapshots, not stables: 7.0.5.41 never loads the server proxy from `.CFConfig.json`, fixed by LDEV-6548.
 
 Output goes to `<repo>/test-output/http-proxy/<label>/<scenario>/`:
