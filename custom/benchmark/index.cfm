@@ -123,7 +123,7 @@
 	appSettings = getApplicationSettings();
 	systemOutput("Precise Math: " & (appSettings.preciseMath ?: "not supported"), true);
 	// max_threads = 0; // use lucee default
-	max_threads = int(createObject("java", "java.lang.Runtime").getRuntime().availableProcessors() );
+	max_threads = int( server.system.environment.BENCHMARK_THREADS ?: createObject("java", "java.lang.Runtime").getRuntime().availableProcessors() );
 	systemOutput("Using [#max_threads#] parallel threads", true);
 	systemOutput("Sleeping for 5s, allow server to startup and settle", true);
 	systemOutput( getCpuUsage() );
@@ -136,9 +136,12 @@
 
 	run_startTime = getTickCount();
 	_getGcStats();
-	loop list="once,never" item="inspect" {
+	// BENCHMARK_ONCE_CYCLES=0 skips the once pass, leaving inspectTemplate as the server has it
+	inspectModes = once_runs ? "once,never" : "never";
+	loop list="#inspectModes#" item="inspect" {
 		_logger( "" );
-		configImport( {"inspectTemplate": inspect }, "server", "admin" );
+		if ( once_runs )
+			configImport( {"inspectTemplate": inspect }, "server", "admin" );
 		if (inspect eq "never")
 			runs = never_runs;
 		else
@@ -151,6 +154,8 @@
 			arr = [];
 			s = 0;
 			ArraySet( arr, 1, runs, 0 );
+			testGCStart = _getGcStats();
+			testMemStatStart = disableMemoryReporting ? {} : reportMem( "", {}, "before", "HEAP" );
 			try {
 				systemOutput( "Warmup #suiteName#, inspect: [#inspect#]", true );
 				ArrayEach( warmup, function( item ){
@@ -171,9 +176,6 @@
 					exeLogger.purgeExecutionLog();
 				}
 				createObject( "java", "java.lang.System" ).gc();
-				testMemStatStart = disableMemoryReporting ? {} : reportMem( "", {}, "before", "HEAP" );
-				testGCStart = _getGcStats();
-			
 				ArrayEach( arr, function( item, idx, _arr ){
 					if (runAborted) return;
 					var start = getTickCount(units);

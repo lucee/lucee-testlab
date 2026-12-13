@@ -43,6 +43,8 @@ component  {
 				if ( !excluded )
 					arrayAppend( suites, _suiteName );
 			}
+			// DirectoryList order is the filesystem's (sorted on Windows, not on Linux), suites share the JVM so order matters
+			arraySort( suites, "textnocase" );
 		} else if ( arrayLen( excludes ) ) {
 			systemOutput( "Filtering default suite, exclude: [#arrayToList( excludes )#]", true );
 			var suites = [];
