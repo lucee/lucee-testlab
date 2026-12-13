@@ -38,6 +38,8 @@ Read the filename left to right: what the caller does, then what the callee is, 
 | `args-named-cfc.cfm` | named call, CFC method — static callee, named→positional rewrite target |
 | `args-named-udf.cfm` | named call, template-local UDF — scope-chain callee |
 | `args-named-typed-defaults.cfm` | named + typed + defaults + required — full slow-path cost |
+| `args-named-dynamic.cfm` | dynamic argument name — `fromHash=true`, runtime key evaluation |
+| `args-named-dynamic-mixed.cfm` | dynamic + literal mixed — the whole call is unsafe |
 
 ### Plain callee — argumentCollection
 
@@ -50,7 +52,6 @@ Read the filename left to right: what the caller does, then what the callee is, 
 | `args-argcoll-struct.cfm` | plain struct collection — the `Collection` merge branch |
 | `args-argcoll-map.cfm` | `java.util.Map` collection — the `Map` merge branch |
 | `args-argcoll-list.cfm` | `java.util.List` collection — the `List` merge branch |
-| `args-argcoll-scalar.cfm` | scalar value — the non-collection fallback |
 | `args-argcoll-first.cfm` | AC first, then named — AC position variant |
 | `args-argcoll-second.cfm` | named + AC second + named — AC sandwiched |
 
@@ -115,6 +116,11 @@ Read the filename left to right: what the caller does, then what the callee is, 
 ### AC position cost
 
 - `argcoll-first` vs `argcoll-second` vs `argcoll-mixed` → AC position variants
+
+### Dynamic name cost
+
+- `named-udf` vs `named-dynamic` → the runtime name evaluation premium
+- `named-dynamic` vs `named-dynamic-mixed` → does mixing with literals cost more?
 
 ### Existing pairs
 
