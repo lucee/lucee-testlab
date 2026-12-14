@@ -100,4 +100,68 @@ component {
 		return acParamRest8( argumentCollection = arguments );
 	}
 
+	// === population-weighted shapes ===
+
+	// zero-arg callee - the dominant fast-lane scope (87.6% of Wheels' fast scopes, 52% of Preside's)
+	function noArgs() {
+		return "x";
+	}
+
+	// AC first + named, holder source - argcoll-first's shape with arguments instead of a map
+	function forwardFirst( a1, a2, a3, a4, a5, a6, a7, a8 ) {
+		return untyped8( argumentCollection = arguments, a1 = "SYNTACTIC" );
+	}
+
+	// AC second, named on both sides, holder source - argcoll-second's shape
+	function forwardSecond( a1, a2, a3, a4, a5, a6, a7, a8 ) {
+		return untyped8( a1 = "SYNTACTIC", argumentCollection = arguments, a2 = "SYNTACTIC" );
+	}
+
+	// 12-key holder forward - Wheels' average forwarded collection (12.0)
+	function forward12( a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12 ) {
+		return untyped8( argumentCollection = arguments );
+	}
+
+	// 5-key holder forward - Preside's average forwarded collection (5.0)
+	function forward5( a1, a2, a3, a4, a5 ) {
+		return untyped8( argumentCollection = arguments );
+	}
+
+	// four same-signature targets for one call site - the megamorphic shape real code has
+	function megaA( a1, a2, a3, a4, a5, a6, a7, a8 ) {
+		return a1;
+	}
+
+	function megaB( a1, a2, a3, a4, a5, a6, a7, a8 ) {
+		return a2;
+	}
+
+	function megaC( a1, a2, a3, a4, a5, a6, a7, a8 ) {
+		return a3;
+	}
+
+	function megaD( a1, a2, a3, a4, a5, a6, a7, a8 ) {
+		return a4;
+	}
+
+	// cached-within - Preside carries 141k of these scopes
+	function cachedFn() cachedWithin = "request" {
+		return "cached";
+	}
+
+	// reads after the fill: named get on all eight declared names, plus a miss
+	function readHeavy( a1, a2, a3, a4, a5, a6, a7, a8 ) {
+		var n = 0;
+		if ( !isNull( arguments.a1 ) ) n++;
+		if ( !isNull( arguments.a2 ) ) n++;
+		if ( !isNull( arguments.a3 ) ) n++;
+		if ( !isNull( arguments.a4 ) ) n++;
+		if ( !isNull( arguments.a5 ) ) n++;
+		if ( !isNull( arguments.a6 ) ) n++;
+		if ( !isNull( arguments.a7 ) ) n++;
+		if ( !isNull( arguments.a8 ) ) n++;
+		if ( !structKeyExists( arguments, "nope" ) ) n++;
+		return n;
+	}
+
 }
