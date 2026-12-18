@@ -29,7 +29,11 @@ field() {
 proxied() {
 	local run="$1" i="$2"
 	if [ -n "${PATTERNS[$i]}" ]; then
-		cat "$run/squid.log" "$run/squid-auth.log" 2>/dev/null | grep -v TCP_DENIED | grep -qE "${PATTERNS[$i]}"
+		# grep -q closes the pipe on the first match. With pipefail that makes this
+		# function (and the job) fail even when the traffic did go through the proxy.
+		local hits
+		hits="$(grep -h -v TCP_DENIED "$run/squid.log" "$run/squid-auth.log" 2>/dev/null | grep -E "${PATTERNS[$i]}" || true)"
+		[ -n "$hits" ]
 	else
 		[[ "$(field "$run/results.json" "${CHECKS[$i]}" detail)" == via* ]]
 	fi
